@@ -1,0 +1,9 @@
+Analyze the following colocalized phenotypes:
+
+{phenotypes}
+
+Provide a brief analysis (2-3 sentences maximum) that identifies whether these phenotypes are similar or represent distinct conditions:
+- If similar, simply state they represent the same disease or disease category captured through different registry definitions, diagnostic criteria, or administrative classifications. DO NOT include pathological mechanisms for similar phenotypes.
+- If dissimilar or apparently unrelated, briefly note they are distinct conditions.
+
+If the phenotypes are dissimilar AND there is a clear, plausible biological connection, add a "**Possible Connections:**" section that explains the connection through relevant pathological mechanisms, shared pathways, or mechanistic details. Only include this section if there is a well-established biological link - do not stretch or speculate to create connections where none clearly exist.

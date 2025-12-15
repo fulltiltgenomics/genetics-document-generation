@@ -1,0 +1,39 @@
+# git
+.git
+.gitignore
+
+# python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# project specific
+.env
+output/
+cache/
+logs/
+*.log
+
+# testing
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# docs
+docs/
+README.md

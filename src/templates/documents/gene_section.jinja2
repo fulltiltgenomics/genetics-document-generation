@@ -1,0 +1,58 @@
+### Gene: {{ gene_symbol }} (Tier {{ tier }}, Culprit Probability: {{ probability }})
+
+#### Evidence Summary
+
+{{ evidence_summary }}
+
+{% if gene_function %}
+#### Gene Function
+
+{{ gene_function }}
+{% endif %}
+
+{% if gene_expression %}
+#### Gene Expression
+
+{{ gene_expression }}
+{% endif %}
+
+{% if gene_based_table %}
+#### Gene-Based Association Results
+
+{{ gene_based_table }}
+{% endif %}
+
+{% if exome_results_table %}
+#### Exome Association Results
+
+{{ exome_results_table }}
+{% endif %}
+
+{% if gene_disease_table %}
+#### Mendelian Gene-Disease Associations
+
+{{ gene_disease_table }}
+{% endif %}
+
+{% if expression_tables %}
+#### Gene Expression Data
+
+{% for resource, expression_table in expression_tables.items() %}
+##### {{ resource }} Expression
+
+{{ expression_table }}
+
+{% endfor %}
+{% endif %}
+
+{% if pqtl_associations_table %}
+#### Coding Variants that are pQTLs for {{ gene_symbol }}
+
+{{ pqtl_associations_table }}
+{% endif %}
+
+{% if pqtl_analysis %}
+#### Analysis of Genes with Coding Variants as pQTLs
+
+{{ pqtl_analysis }}
+{% endif %}

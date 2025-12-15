@@ -1,0 +1,7 @@
+Analyze these genes that have coding variants acting as pQTLs for each other:
+
+{genes}
+
+What do these genes have in common functionally? Are they related to the same biological pathways?
+
+Keep the response brief (2-3 sentences).

@@ -1,0 +1,39 @@
+## Association {{ idx }}: {{ cs_id }} ({{ region_length_kb }} kb, {{ coding_status }}, {{ risk_type }}, {{ n_genes }} genes)
+
+### Variants in Credible Set
+
+{{ variants_table }}
+
+### Colocalized cis-eQTLs
+
+{{ cis_eqtl_table }}
+
+### Colocalized cis-pQTLs
+
+{{ cis_pqtl_table }}
+
+### Colocalized cis-sQTLs
+
+{{ cis_sqtl_table }}
+
+### Colocalized cis-caQTLs
+
+{{ cis_caqtl_table }}
+
+### Colocalized GWAS Phenotypes
+
+{{ gwas_coloc_table }}
+
+{% if coloc_phenotype_analysis %}
+#### Analysis of Colocalized Phenotypes
+
+{{ coloc_phenotype_analysis }}
+{% endif %}
+
+### Colocalized trans-pQTLs
+
+{{ trans_pqtl_table }}
+
+{% for gene in genes %}
+{{ gene }}
+{% endfor %}

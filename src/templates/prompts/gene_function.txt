@@ -1,0 +1,8 @@
+What does the gene {gene_symbol} do?
+
+Please provide a concise summary (2-3 sentences) of the biological function of this gene, including:
+- Its primary molecular function
+- Key biological processes it's involved in
+- What are the expression patterns of this gene across tissues and cell types?
+- Clinical significance is valuable when it includes: (1) specific, well-established Mendelian diseases, (2) biomarker roles in specific disease contexts (e.g., "biomarker for neuroinflammation in Alzheimer's disease"), or (3) mechanistic disease associations with specific conditions. AVOID broad GWAS-derived associations like "implicated in cancer" or "associated with cardiovascular disease" - only mention diseases when there is specific mechanistic context.
+

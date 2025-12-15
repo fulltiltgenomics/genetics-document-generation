@@ -1,0 +1,11 @@
+# Phenotype Report: {{ resource }} / {{ phenotype_name }} ({{ phenotype_code }})
+
+Generated: {{ generation_date }}
+
+## Gene Summary Table
+
+{{ gene_summary_table }}
+
+{% for association_content in associations %}
+{{ association_content }}
+{% endfor %}

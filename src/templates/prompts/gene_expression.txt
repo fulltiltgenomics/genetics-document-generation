@@ -1,0 +1,7 @@
+In what tissues and cell types is the gene {gene_symbol} expressed?
+
+Please provide a brief summary (2-3 sentences):
+- If the gene is broadly or ubiquitously expressed across many tissues, simply state that it is broadly/ubiquitously expressed. Do not list all the tissues.
+- If the gene shows tissue-specific or cell-type-specific expression, provide details on the primary tissues and specific cell types where it is expressed
+- Note any particularly notable expression patterns (e.g., developmental stages, stress-induced)
+

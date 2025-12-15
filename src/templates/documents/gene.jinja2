@@ -1,0 +1,42 @@
+# Gene Report: {{ gene_symbol }}
+
+Generated: {{ generation_date }}
+
+## Gene Function
+
+{{ gene_function }}
+
+## Gene Expression
+
+{{ gene_expression }}
+
+## Gene-Based Association Results
+
+{{ gene_based_table }}
+
+## Exome Association Results
+
+{{ exome_results_table }}
+
+## Mendelian Gene-Disease Associations
+
+{{ gene_disease_table }}
+
+## Gene Expression Data
+
+{% for resource, expression_table in expression_by_resource.items() %}
+### {{ resource }} Expression
+
+{{ expression_table }}
+
+{% endfor %}
+
+## pQTL Associations for This Gene
+
+{{ pqtl_associations_table }}
+
+{% if pqtl_analysis %}
+## Analysis of Genes with Coding Variants as pQTLs
+
+{{ pqtl_analysis }}
+{% endif %}

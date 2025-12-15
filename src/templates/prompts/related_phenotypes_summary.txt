@@ -1,0 +1,12 @@
+Based on the following phenotypes associated with the gene {gene_symbol} from genetic studies:
+
+{phenotypes}
+
+
+Please summarize the phenotypes related to this gene. Include:
+1. A synthesis of the phenotypes listed above
+2. Any other well-established phenotypes or diseases associated with this gene from the scientific literature
+3. Common themes or patterns in the phenotypic associations
+
+Please indicate any phenotypes that are included in your response but didn't appear in the list above. Keep the summary concise but comprehensive (3-5 sentences).
+
