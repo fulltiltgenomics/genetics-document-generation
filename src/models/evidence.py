@@ -1,7 +1,7 @@
 """Evidence and tier scoring models."""
 
 from dataclasses import dataclass, field
-from enum import IntEnum
+from enum import Enum, IntEnum
 
 import polars as pl
 
@@ -14,6 +14,17 @@ class GeneTier(IntEnum):
     TIER3 = 3  # no specific evidence
 
 
+class EvidenceType(Enum):
+    """Evidence types for V2G (variant-to-gene) routing."""
+
+    CODING_LOF = "coding_lof"
+    CODING_MISSENSE = "coding_missense"
+    EQTL = "eqtl"
+    SQTL = "sqtl"
+    CAQTL = "caqtl"
+    PQTL = "pqtl"
+
+
 @dataclass
 class GeneEvidence:
     """Evidence for a gene in an association."""
@@ -21,7 +32,7 @@ class GeneEvidence:
     gene_symbol: str
     association_id: str
     tier: GeneTier
-    culprit_probability: float
+    score: float  # V2G posterior probability
     has_coding_variant: bool = False
     has_eqtl: bool = False
     has_pqtl: bool = False
@@ -51,7 +62,6 @@ class AssociationGeneScores:
 
     association_id: str
     gene_evidence: dict[str, GeneEvidence] = field(default_factory=dict)
-    total_probability: float = 0.95
 
     def add_gene_evidence(self, evidence: GeneEvidence) -> None:
         """Add evidence for a gene.

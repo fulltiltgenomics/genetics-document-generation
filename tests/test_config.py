@@ -17,7 +17,7 @@ def test_config_from_env(tmp_path, monkeypatch):
         monkeypatch.setenv("GRAPI_BASE_URL", "https://api.example.com")
         # clear any values that might interfere with defaults
         monkeypatch.delenv("GRAPI_MAX_CONCURRENT", raising=False)
-        monkeypatch.delenv("GENE_PROBABILITY_TOTAL", raising=False)
+        monkeypatch.delenv("V2G_PRIOR_MODE", raising=False)
 
         config = Config.from_env()
 
@@ -25,7 +25,7 @@ def test_config_from_env(tmp_path, monkeypatch):
         assert config.anthropic_api_key == "test_key"
         assert config.grapi_base_url == "https://api.example.com"
         assert config.grapi_max_concurrent == 10  # default value
-        assert config.gene_probability_total == 0.95  # default value
+        assert config.v2g_prior_mode == "uniform"  # default value
 
 
 def test_config_missing_required_env(monkeypatch):

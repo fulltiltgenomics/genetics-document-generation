@@ -39,10 +39,16 @@ class Config:
     cache_llm_write: bool
     cache_dir: Path
 
-    # Gene scoring parameters
-    gene_probability_total: float
-    gene_tier1_weight: float
-    gene_tier2_weight: float
+    # V2G (variant-to-gene) scoring parameters
+    v2g_prior_mode: str  # "uniform" or "distance"
+    v2g_evidence_mode: str  # "binary" or "continuous"
+    v2g_distance_decay_rate: float
+    v2g_enrichment_coding_lof: float
+    v2g_enrichment_coding_missense: float
+    v2g_enrichment_eqtl: float
+    v2g_enrichment_sqtl: float
+    v2g_enrichment_caqtl: float
+    v2g_enrichment_pqtl: float
 
     # Association boundary parameters
     association_boundary_padding: int
@@ -104,9 +110,7 @@ class Config:
 
         return cls(
             llm_api=get_env("LLM_API", default="anthropic"),
-            llm_model=get_env(
-                "LLM_MODEL", required=False, default="claude-sonnet-4-5-20250929"
-            ),
+            llm_model=get_env("LLM_MODEL", required=False, default="claude-sonnet-4-5-20250929"),
             anthropic_api_key=get_env("ANTHROPIC_API_KEY"),
             enable_llm_queries=get_bool("ENABLE_LLM_QUERIES", "true"),
             grapi_base_url=get_env("GRAPI_BASE_URL"),
@@ -117,32 +121,30 @@ class Config:
             llm_timeout_seconds=get_int("LLM_TIMEOUT_SECONDS", "60"),
             llm_max_retries=get_int("LLM_MAX_RETRIES", "3"),
             output_dir=Path(get_env("OUTPUT_DIR", required=False, default="output")),
-            output_split_by_association=get_bool(
-                "OUTPUT_SPLIT_BY_ASSOCIATION", "false"
-            ),
+            output_split_by_association=get_bool("OUTPUT_SPLIT_BY_ASSOCIATION", "false"),
             cache_grapi_read=get_bool("CACHE_GRAPI_READ", "true"),
             cache_grapi_write=get_bool("CACHE_GRAPI_WRITE", "true"),
             cache_llm_read=get_bool("CACHE_LLM_READ", "true"),
             cache_llm_write=get_bool("CACHE_LLM_WRITE", "true"),
             cache_dir=Path(get_env("CACHE_DIR", required=False, default="cache")),
-            gene_probability_total=get_float("GENE_PROBABILITY_TOTAL", "0.95"),
-            gene_tier1_weight=get_float("GENE_TIER1_WEIGHT", "10.0"),
-            gene_tier2_weight=get_float("GENE_TIER2_WEIGHT", "4.0"),
-            association_boundary_padding=get_int(
-                "ASSOCIATION_BOUNDARY_PADDING", "50000"
-            ),
+            v2g_prior_mode=get_env("V2G_PRIOR_MODE", required=False, default="uniform"),
+            v2g_evidence_mode=get_env("V2G_EVIDENCE_MODE", required=False, default="binary"),
+            v2g_distance_decay_rate=get_float("V2G_DISTANCE_DECAY_RATE", "5e-6"),
+            v2g_enrichment_coding_lof=get_float("V2G_ENRICHMENT_CODING_LOF", "35.0"),
+            v2g_enrichment_coding_missense=get_float("V2G_ENRICHMENT_CODING_MISSENSE", "12.0"),
+            v2g_enrichment_eqtl=get_float("V2G_ENRICHMENT_EQTL", "8.0"),
+            v2g_enrichment_sqtl=get_float("V2G_ENRICHMENT_SQTL", "6.0"),
+            v2g_enrichment_caqtl=get_float("V2G_ENRICHMENT_CAQTL", "4.0"),
+            v2g_enrichment_pqtl=get_float("V2G_ENRICHMENT_PQTL", "15.0"),
+            association_boundary_padding=get_int("ASSOCIATION_BOUNDARY_PADDING", "50000"),
             min_pip_coding=get_float("MIN_PIP_CODING", "0.05"),
             cis_distance_bp=get_int("CIS_DISTANCE_BP", "1000000"),
             min_h4_colocalization=get_float("MIN_H4_COLOCALIZATION", "0.8"),
             min_mlog10p_exome=get_float("MIN_MLOG10P_EXOME", "6.0"),
             min_mlog10p_gene_based=get_float("MIN_MLOG10P_GENE_BASED", "0.0"),
             min_pqtl_genes_for_analysis=get_int("MIN_PQTL_GENES_FOR_ANALYSIS", "3"),
-            min_coloc_phenotypes_for_analysis=get_int(
-                "MIN_COLOC_PHENOTYPES_FOR_ANALYSIS", "2"
-            ),
-            coloc_source_by_credible_set=get_bool(
-                "COLOC_SOURCE_BY_CREDIBLE_SET", "true"
-            ),
+            min_coloc_phenotypes_for_analysis=get_int("MIN_COLOC_PHENOTYPES_FOR_ANALYSIS", "2"),
+            coloc_source_by_credible_set=get_bool("COLOC_SOURCE_BY_CREDIBLE_SET", "true"),
             coloc_source_by_variant=get_bool("COLOC_SOURCE_BY_VARIANT", "true"),
             coloc_source_credible_sets_by_variant=get_bool(
                 "COLOC_SOURCE_CREDIBLE_SETS_BY_VARIANT", "false"

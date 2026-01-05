@@ -89,7 +89,9 @@ For caQTLs in the colocalized association data, the `trait` column in the return
 
 #### Step 3: Score each association-gene pair
 
-We assign each gene in each association to a tier, and give a culprit probability score for each gene in each association based on the assigned tiers.
+Each gene is assigned to a tier and given a score using V2G (variant-to-gene) routing.
+
+##### Tier Assignment
 
 There are three tiers:
 
@@ -101,9 +103,45 @@ There are three tiers:
 
 In each association, each gene can and has to be included in exactly one of the tiers.
 
-For scoring, assume each genetic association implicates a gene in a credible set with total probability of P (0.95 or so, configurable). Start with all N genes in each association having probability `P/N`. When a gene is tier 1, shift the gene's probability to `C1*P/(N+C1-1)`, and the remaining genes to `P/(N+C1-1)`, where C1 is a configurable weight (e.g. 10). Handle the case of multiple tier 1 genes accordingly.
+##### V2G (Variant-to-Gene) Scoring
 
-Similarly modify the probabilities of tier 2 genes with a configurable C2 of e.g. 4.
+The V2G scoring system routes GWAS signal through genes based on functional evidence using per-variant weights and enrichment factors.
+
+**Step 1: Per-variant weight calculation**
+```
+w_ij = prior_i × Π_k (1 + (λ_k - 1) × e_ijk)
+```
+
+Where:
+- `prior_i`: Gene-level prior probability (uniform 1/N or distance-based decay to nearest gene boundary)
+- `λ_k`: Enrichment factor for evidence type k (configurable)
+- `e_ijk`: Evidence strength (0-1) linking variant j to gene i via mechanism k
+
+**Step 2: Routing probability**
+```
+P(gene_i | variant_j) = w_ij / Σ_g w_gj
+```
+
+**Step 3: Gene posterior (marginalize over variants)**
+```
+P(gene_i | Data) = 0.95 × Σ_j PIP_j × P(gene_i | variant_j) / Σ_g Σ_j PIP_j × P(gene_g | variant_j)
+```
+
+The posteriors are scaled to sum to 0.95 per credible set, reflecting a 95% probability that the causal gene is among the considered genes.
+
+**Evidence types and default enrichment factors:**
+- `coding_lof` (λ=35.0): Loss-of-function variants (frameshift, stop_gained, stop_lost, start_lost, splice_acceptor, splice_donor, transcript_ablation)
+- `coding_missense` (λ=12.0): Missense and protein-altering variants
+- `eqtl` (λ=8.0): Expression QTL evidence
+- `sqtl` (λ=6.0): Splicing QTL evidence
+- `caqtl` (λ=4.0): Chromatin accessibility QTL evidence
+- `pqtl` (λ=15.0): Protein QTL evidence
+
+**Configuration options:**
+- `V2G_PRIOR_MODE`: "uniform" or "distance" (default: uniform)
+- `V2G_EVIDENCE_MODE`: "binary" (0/1) or "continuous" (H4/PIP values) (default: binary)
+- `V2G_DISTANCE_DECAY_RATE`: Decay rate for distance-based prior (default: 5e-6)
+- `V2G_ENRICHMENT_*`: Enrichment factors for each evidence type (configurable)
 
 ### Trait name mapping
 
@@ -139,7 +177,7 @@ Nearest
 Distance (bp)
 ```
 
-`Score` is the culprit probability computed in step 3, representing our crude probability that this gene is causal for the association.
+`Score` is the V2G posterior probability computed using variant-to-gene routing with evidence-specific enrichment factors.
 
 Each cell of the table has `X` if the gene has that column's evidence in the association. CASCADE means that the gene has both FinnGen eQTL and FinnGen caQTL (including peak-to-gene in the same cell type) evidence.
 
@@ -221,8 +259,10 @@ The configuration includes:
 - output directory
 - whether to create one big markdown report for a phenotype or per-association markdown files
 - separate read/write cache controls for grAPI and LLM results
-- P total probability of an association implicating a gene
-- C1 and C2 weights for assigning gene tiers
+- V2G prior mode (uniform or distance-based)
+- V2G evidence mode (binary or continuous)
+- V2G enrichment factors for each evidence type
+- V2G distance decay rate for distance-based prior
 - padding in base pairs for association left and right boundary computation
 - minimum PIP for a variant to be considered coding
 - distance defining which QTLs are cis

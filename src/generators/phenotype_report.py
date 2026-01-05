@@ -331,7 +331,7 @@ class PhenotypeReportGenerator:
         content = template.render(
             gene_symbol=gene_symbol,
             tier=evidence.tier.value,
-            probability=f"{evidence.culprit_probability:.4f}",
+            probability=f"{evidence.score:.4f}",
             evidence_summary=evidence_summary,
             gene_function=gene_function,
             gene_expression=gene_expression,

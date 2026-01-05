@@ -382,7 +382,7 @@ def generate_gene_summary_table(
             row = {
                 "Credible set ID": cs_label,
                 "Gene": gene_symbol,
-                "Score": f"{evidence.culprit_probability:.2f}",
+                "Score": f"{evidence.score:.3f}",
                 "TIER1": tier1,
                 "TIER2": tier2,
                 "TIER3": tier3,
