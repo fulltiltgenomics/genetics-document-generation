@@ -37,9 +37,7 @@ class GRAPIClient:
             write_enabled=config.cache_grapi_write,
         )
 
-    async def _make_request(
-        self, session: aiohttp.ClientSession, endpoint: str
-    ) -> str | None:
+    async def _make_request(self, session: aiohttp.ClientSession, endpoint: str) -> str | None:
         """Make HTTP request to grAPI with retries.
 
         Args:
@@ -76,18 +74,14 @@ class GRAPIClient:
                 await asyncio.sleep(2**attempt)
 
             except aiohttp.ClientError as e:
-                logger.warning(
-                    f"grAPI error for {endpoint}: {e} (attempt {attempt + 1})"
-                )
+                logger.warning(f"grAPI error for {endpoint}: {e} (attempt {attempt + 1})")
                 if attempt == self._max_retries - 1:
                     raise
                 await asyncio.sleep(2**attempt)
 
         raise Exception(f"Failed to fetch {endpoint} after {self._max_retries} retries")
 
-    async def _fetch_with_cache(
-        self, session: aiohttp.ClientSession, endpoint: str
-    ) -> str | None:
+    async def _fetch_with_cache(self, session: aiohttp.ClientSession, endpoint: str) -> str | None:
         """Fetch data with caching support.
 
         Args:
@@ -186,10 +180,17 @@ class GRAPIClient:
         if result is None:
             return None
 
-        df = pl.read_csv(StringIO(result), separator="\t", infer_schema_length=None)
-        logger.debug(
-            f"Retrieved {len(df)} colocalization results for credible set {cs_id}"
+        df = pl.read_csv(
+            StringIO(result),
+            separator="\t",
+            infer_schema_length=None,
+            schema_overrides={
+                "trait": pl.Utf8,
+                "trait_original": pl.Utf8,
+            },
         )
+
+        logger.debug(f"Retrieved {len(df)} colocalization results for credible set {cs_id}")
         return df
 
     async def get_colocalization_by_variant(
@@ -210,18 +211,24 @@ class GRAPIClient:
         Returns:
             DataFrame with colocalization data, or None if not found
         """
-        endpoint = (
-            f"api/v1/colocalization_by_variant/{variant}/{resource}/{phenotype_code}"
-        )
+        endpoint = f"api/v1/colocalization_by_variant/{variant}/{resource}/{phenotype_code}"
         result = await self._fetch_with_cache(session, endpoint)
 
         if result is None:
             return None
 
-        df = pl.read_csv(StringIO(result), separator="\t", infer_schema_length=None)
-        logger.debug(
-            f"Retrieved {len(df)} colocalization results for variant {variant}"
+        df = pl.read_csv(
+            StringIO(result),
+            separator="\t",
+            infer_schema_length=None,
+            schema_overrides={
+                "trait1": pl.Utf8,
+                "trait1_original": pl.Utf8,
+                "trait2": pl.Utf8,
+                "trait2_original": pl.Utf8,
+            },
         )
+        logger.debug(f"Retrieved {len(df)} colocalization results for variant {variant}")
         return df
 
     async def get_credible_sets_by_variant(
@@ -303,9 +310,7 @@ class GRAPIClient:
             infer_schema_length=None,
         ).filter(pl.col("annotation") != "synonymous")
         if self._min_mlog10p_gene_based > 0 and "mlog10p" in df.columns:
-            df = df.filter(
-                pl.col("mlog10p").cast(pl.Float64) >= self._min_mlog10p_gene_based
-            )
+            df = df.filter(pl.col("mlog10p").cast(pl.Float64) >= self._min_mlog10p_gene_based)
         logger.debug(f"Retrieved {len(df)} gene-based results for {gene}")
         return df
 
@@ -346,9 +351,7 @@ class GRAPIClient:
             .filter(pl.col("annotation") != "synonymous")
         )
         if self._min_mlog10p_exome > 0 and "mlog10p" in df.columns:
-            df = df.filter(
-                pl.col("mlog10p").cast(pl.Float64) >= self._min_mlog10p_exome
-            )
+            df = df.filter(pl.col("mlog10p").cast(pl.Float64) >= self._min_mlog10p_exome)
         logger.debug(f"Retrieved {len(df)} exome results for {gene}")
         return df
 
@@ -422,9 +425,7 @@ class GRAPIClient:
         logger.debug(f"Retrieved {len(df)} QTL associations for {gene}")
         return df
 
-    async def get_trait_name_mapping(
-        self, session: aiohttp.ClientSession
-    ) -> dict[str, str]:
+    async def get_trait_name_mapping(self, session: aiohttp.ClientSession) -> dict[str, str]:
         """Get mapping of phenotype codes to names.
 
         Args:
