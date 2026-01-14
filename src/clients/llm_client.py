@@ -36,9 +36,11 @@ class LLMClient:
 
         # load prompt templates
         self._template_dir = Path(__file__).parent.parent / "templates" / "prompts"
+        self._template_cache: dict[str, str] = {}
+        self._template_lock = asyncio.Lock()
 
     async def _load_template(self, template_name: str) -> str:
-        """Load prompt template from file.
+        """Load prompt template from file (cached after first load).
 
         Args:
             template_name: Name of template file (without .txt extension)
@@ -46,9 +48,21 @@ class LLMClient:
         Returns:
             Template content as string
         """
-        template_path = self._template_dir / f"{template_name}.txt"
-        async with aiofiles.open(template_path) as f:
-            return await f.read()
+        if template_name in self._template_cache:
+            return self._template_cache[template_name]
+
+        # slow path: acquire lock to prevent concurrent file opens
+        async with self._template_lock:
+            # double-check after acquiring lock
+            if template_name in self._template_cache:
+                return self._template_cache[template_name]
+
+            template_path = self._template_dir / f"{template_name}.txt"
+            async with aiofiles.open(template_path) as f:
+                content = await f.read()
+
+            self._template_cache[template_name] = content
+            return content
 
     async def _make_request(self, prompt: str) -> str:
         """Make LLM API request with retries.
@@ -75,9 +89,7 @@ class LLMClient:
                     messages=[{"role": "user", "content": prompt}],
                 )
                 text = response.content[0].text
-                logger.debug(
-                    f"LLM request successful (attempt={attempt + 1}, length={len(text)})"
-                )
+                logger.debug(f"LLM request successful (attempt={attempt + 1}, length={len(text)})")
                 return text
 
             except Exception as e:
@@ -88,9 +100,7 @@ class LLMClient:
 
         raise Exception(f"Failed to get LLM response after {self._config.llm_max_retries} retries")
 
-    async def query_with_template(
-        self, template_name: str, variables: dict[str, str]
-    ) -> str:
+    async def query_with_template(self, template_name: str, variables: dict[str, str]) -> str:
         """Query LLM using a template with variable substitution.
 
         Args:
