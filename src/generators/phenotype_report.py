@@ -408,6 +408,7 @@ class PhenotypeReportGenerator:
         content = template.render(
             resource=resource,
             phenotype_name=phenotype_display_name,
+            phenotype_code=phenotype_name,
             generation_date=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             gene_summary_table=gene_summary_table,
             associations=association_contents,
